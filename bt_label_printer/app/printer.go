@@ -36,6 +36,9 @@ type connCounter interface{ Connections() int }
 
 var errNoAck = errors.New("printer did not confirm the job")
 
+// errNoStatus: the command was sent, but this printer does not answer status queries.
+var errNoStatus = errors.New("printer does not report its status")
+
 // errPrinterOff: keine Bluetooth-Antwort. Beim JD-668BT heißt das fast immer: ausgeschaltet
 // (der Knopf leuchtet nicht). Er schaltet sich nach dem Einstecken nicht selbst ein, und
 // ein kurzer Druck auf den Knopf lässt ihn nur kurz anlaufen – zum Einschalten 2 s halten.
@@ -160,6 +163,7 @@ type rfcommPrinter struct {
 	lastSDPErr error
 	lastHeal   time.Time // letzter Versuch, einen hängenden Verbindungsrest zu lösen
 	conns      int       // erfolgreiche Verbindungsaufbauten seit dem Start
+	replies    bool      // the printer has answered at least once (some, like the KNAON Y41BT, never do)
 	timer      *time.Timer
 }
 
@@ -433,13 +437,23 @@ func (p *rfcommPrinter) Print(job []byte) error {
 			}
 			return fmt.Errorf("sending stopped after %d of %d bytes: %w", n, len(job), err)
 		}
-		resp, err := p.readUntil(endReceive, 60*time.Second)
+		wait := 60 * time.Second
+		if !p.replies {
+			wait = 5 * time.Second
+		}
+		resp, err := p.readUntil(endReceive, wait)
 		if p.debug {
 			log.Printf("Bluetooth: sent %d bytes in %.1fs, reply %q", len(job), time.Since(start).Seconds(), resp)
+		}
+		if errors.Is(err, errNoAck) && !p.replies && len(resp) == 0 {
+			// sent completely; resending would print the label twice
+			log.Printf("Bluetooth: job sent (this printer does not confirm jobs)")
+			return nil
 		}
 		if err != nil {
 			return err
 		}
+		p.replies = true
 		p.drain()
 		return nil
 	})
@@ -454,21 +468,30 @@ func (p *rfcommPrinter) Send(cmd []byte) error {
 
 func (p *rfcommPrinter) Status() (byte, error) {
 	var st byte
+	silent := false
 	err := p.withConn(func() error {
 		p.drain()
 		if err := p.writeAll(cmdStatus); err != nil {
 			return err
 		}
 		resp, err := p.readUntil(nil, 3*time.Second)
+		if errors.Is(err, errNoAck) && !p.replies && len(resp) == 0 {
+			silent = true // keep the connection open
+			return nil
+		}
 		if err != nil {
 			return fmt.Errorf("no status reply: %w", err)
 		}
+		p.replies = true
 		st = resp[len(resp)-1]
 		if p.debug {
 			log.Printf("Bluetooth: Status %q", resp)
 		}
 		return nil
 	})
+	if err == nil && silent {
+		err = errNoStatus
+	}
 	return st, err
 }
 

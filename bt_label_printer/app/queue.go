@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -264,6 +265,13 @@ func (q *Queue) Run(statusEvery time.Duration) {
 // PollStatus fragt den Drucker ab und aktualisiert Status/Verbindung.
 func (q *Queue) PollStatus() {
 	b, err := q.tr.Status()
+	if errors.Is(err, errNoStatus) {
+		q.mu.Lock()
+		q.lastOK = time.Now()
+		q.mu.Unlock()
+		q.setStatus(stUnknown, true)
+		return
+	}
 	if err != nil {
 		q.mu.Lock()
 		was, lastErr := q.status, q.lastErr

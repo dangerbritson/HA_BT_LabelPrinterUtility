@@ -1,5 +1,5 @@
 name: BT Label Printer
-version: "1.5.1"
+version: "1.5.2"
 slug: ha_bt_label_printer
 description: Print labels on a Bluetooth TSPL thermal printer (tested on KNAON Y41BT) from Home Assistant and your home network
 url: https://github.com/dangerbritson/HA_BT_LabelPrinterUtility

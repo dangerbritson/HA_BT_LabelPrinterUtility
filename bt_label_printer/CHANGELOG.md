@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.5.2
+- Printers that never confirm jobs (KNAON Y41BT) no longer get each job sent twice or show as unreachable
+
 ## 1.5.1
 Renamed everything that still carried the original JADENS add-on's name, because this app is meant for any Bluetooth TSPL label printer, not only JADENS. Credit to Jannik44's ha-jadens-label stays in the README and in this file.
 
