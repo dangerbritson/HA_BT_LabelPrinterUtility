@@ -245,8 +245,8 @@ func discoveryConfigs(d Device) map[string]map[string]any {
 	device := map[string]any{
 		"identifiers":  []string{entityPrefix + "_" + d.ID},
 		"name":         d.Name,
-		"manufacturer": "JADENS",
-		"model":        "4×6-Thermodrucker (TSPL, Bluetooth)",
+		"manufacturer": "Generic",
+		"model":        "BT Label Printer (TSPL, Bluetooth)",
 	}
 	if d.MAC != "" {
 		device["connections"] = [][]string{{"bluetooth", strings.ToLower(d.MAC)}}
