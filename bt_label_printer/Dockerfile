@@ -6,16 +6,16 @@ WORKDIR /src
 COPY app/go.mod app/go.sum ./
 RUN go mod download
 COPY app/ ./
-RUN CGO_ENABLED=0 GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /jadens-label .
+RUN CGO_ENABLED=0 GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /bt-label-printer .
 
 # Multi-Arch-Basisimage von Home Assistant (amd64, aarch64)
 FROM ghcr.io/home-assistant/base:3.24
 # pdftoppm rastert PDFs (bewusste Ausnahme vom reinen Go-Binary: nur so lassen sich
 # Versandlabels sauber zuschneiden und ihre Codes neu zeichnen)
 RUN apk add --no-cache poppler-utils
-COPY --from=build /jadens-label /usr/bin/jadens-label
+COPY --from=build /bt-label-printer /usr/bin/bt-label-printer
 # BlueZ des Hosts über host_dbus (nur für die automatische Druckersuche)
 ENV DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket
 # s6-overlay umgehen: /init leert sonst die Umgebung (SUPERVISOR_TOKEN fehlt)
-ENTRYPOINT ["/usr/bin/jadens-label"]
+ENTRYPOINT ["/usr/bin/bt-label-printer"]
 CMD []

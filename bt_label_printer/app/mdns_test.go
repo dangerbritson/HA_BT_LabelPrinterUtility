@@ -9,7 +9,7 @@ import (
 
 func testSvc() *mdnsService {
 	return &mdnsService{instance: "JADENS Etikettendrucker", service: "_ipp._tcp",
-		subtypes: []string{"_universal", "_print"}, host: "jadens-label", port: 631,
+		subtypes: []string{"_universal", "_print"}, host: "label-printer", port: 631,
 		txt: []string{"txtvers=1", "rp=ipp/print"}}
 }
 
@@ -63,7 +63,7 @@ func TestMDNSAnswersWhatZeroconfMissed(t *testing.T) {
 		{`jadens\ etikettendrucker._IPP._tcp.local.`, dns.TypeTXT, dns.TypeTXT}, // Groß/Klein, andere Maskierung
 		{"_universal._sub._ipp._tcp.local.", dns.TypePTR, dns.TypePTR},
 		{"_print._sub._ipp._tcp.local.", dns.TypePTR, dns.TypePTR},
-		{"jadens-label.local.", dns.TypeA, dns.TypeA},
+		{"label-printer.local.", dns.TypeA, dns.TypeA},
 		{"_services._dns-sd._udp.local.", dns.TypePTR, dns.TypePTR},
 		{inst, dns.TypeANY, dns.TypeSRV},
 	}
@@ -79,7 +79,7 @@ func TestMDNSAnswersWhatZeroconfMissed(t *testing.T) {
 		t.Errorf("Zusatzdaten fehlen: %v", m)
 	}
 	srv := m.Extra[0].(*dns.SRV)
-	if srv.Port != 631 || srv.Target != "jadens-label.local." {
+	if srv.Port != 631 || srv.Target != "label-printer.local." {
 		t.Errorf("SRV %v", srv)
 	}
 	// Fremdes wird nicht beantwortet, QU-Bit heißt direkt antworten
