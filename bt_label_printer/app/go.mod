@@ -1,4 +1,4 @@
-module jadens-label-addon
+module bt-label-printer-addon
 
 go 1.23
 

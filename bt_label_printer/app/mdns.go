@@ -33,7 +33,7 @@ type mdnsService struct {
 	instance string   // Anzeigename, roh, z. B. „JADENS Etikettendrucker“
 	service  string   // „_ipp._tcp“
 	subtypes []string // „_universal“, „_print“
-	host     string   // „jadens-label“
+	host     string   // „label-printer“
 	port     int
 	txt      []string
 }

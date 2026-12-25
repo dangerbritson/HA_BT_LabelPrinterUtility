@@ -1,6 +1,6 @@
 .claude/
 *.test
-/jadens_label/app/jadens-label
-/jadens_label/app/simulate/
-/jadens_label/app/testdata/private/
-/jadens_label/app/private_*_test.go
+/bt_label_printer/app/bt-label-printer
+/bt_label_printer/app/simulate/
+/bt_label_printer/app/testdata/private/
+/bt_label_printer/app/private_*_test.go

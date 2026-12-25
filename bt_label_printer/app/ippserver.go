@@ -81,7 +81,7 @@ type ippServer struct {
 
 func newIPPServer(q *Queue, layout func() Layout, label func() LabelConfig, name, seed, webPort string) *ippServer {
 	// stabile UUID (Version 5) aus MAC bzw. Name, damit Geräte den Drucker wiedererkennen
-	h := sha1.Sum([]byte("jadens-label:" + seed))
+	h := sha1.Sum([]byte("bt-label-printer:" + seed))
 	h[6] = h[6]&0x0f | 0x50
 	h[8] = h[8]&0x3f | 0x80
 	uuid := fmt.Sprintf("%x-%x-%x-%x-%x", h[0:4], h[4:6], h[6:8], h[8:10], h[10:16])

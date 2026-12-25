@@ -23,7 +23,7 @@ type Device struct {
 	Name string
 }
 
-const entityPrefix = "jadens_label" // sensor.jadens_label_status usw.
+const entityPrefix = "bt_label_printer" // sensor.bt_label_printer_status etc.
 
 type sensorDef struct {
 	Key, Name, Unit, DeviceClass, StateClass, Icon, Category string
@@ -112,7 +112,7 @@ func cmdTopic(d Device, what string) string {
 var httpClient = &http.Client{Timeout: 10 * time.Second}
 
 var supervisorURL = func() string {
-	if u := os.Getenv("JADENS_SUPERVISOR_URL"); u != "" {
+	if u := os.Getenv("BT_LABEL_SUPERVISOR_URL"); u != "" {
 		return u
 	}
 	return "http://supervisor"
@@ -182,7 +182,7 @@ func newMQTTPublisher(cfg mqttCfg, dev Device, cmds Commands) (*mqttPublisher, e
 
 	opts := mqtt.NewClientOptions().
 		AddBroker(broker).
-		SetClientID("jadens-label-addon-"+dev.ID).
+		SetClientID("bt-label-printer-addon-"+dev.ID).
 		SetUsername(cfg.Username).
 		SetPassword(cfg.Password).
 		SetAutoReconnect(true).
